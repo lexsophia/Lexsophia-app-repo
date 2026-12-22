@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LexSophia Liquid Glass UI 図鑑（LG-07〜LG-26）</title>
+<style>
+  :root {
+    --ink: #1F1D2E;
+    --ink-sub: #6E6A85;
+    --ink-muted: #9893AD;
+    --accent: #7C3AED;
+    --accent-2: #6366F1;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    min-height: 100svh;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(760px 640px at 8% 10%, rgba(215, 198, 255, 0.5) 0%, transparent 62%),
+      radial-gradient(680px 640px at 92% 88%, rgba(226, 206, 255, 0.48) 0%, transparent 64%),
+      #F9F8FF;
+  }
+
+  .app {
+    max-width: 1280px;
+    margin: 0 auto;
+    min-height: 100svh;
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 20px;
+    padding: 20px;
+  }
+
+  .glass {
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.48) 100%);
+    backdrop-filter: blur(28px) saturate(165%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.86);
+    box-shadow:
+      0 22px 48px -16px rgba(104, 78, 178, 0.14),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.96);
+    border-radius: 28px;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100svh - 40px);
+    position: sticky;
+    top: 20px;
+    overflow: hidden;
+  }
+
+  .side-head {
+    padding: 20px 18px 14px;
+    border-bottom: 1px solid rgba(139, 92, 246, 0.09);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .brand-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #8B5CF6, #6366F1);
+  }
+  .side-title {
+    font-size: 18px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+
+  .filters {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    border: 1px solid rgba(255, 255, 255, 0.86);
+    background: rgba(255, 255, 255, 0.58);
+    color: var(--ink-sub);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.22s var(--spring);
+  }
+  .filter-btn.active {
+    background: linear-gradient(135deg, #8B5CF6, #6366F1);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 6px 14px -4px rgba(124, 58, 237, 0.42);
+  }
+
+  .list {
+    overflow-y: auto;
+    padding: 10px 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .item {
+    width: 100%;
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 16px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--ink);
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s var(--spring);
+  }
+  .item:hover { background: rgba(255, 255, 255, 0.55); }
+  .item.active {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(124, 58, 237, 0.3);
+    box-shadow: 0 8px 18px -8px rgba(124, 58, 237, 0.22);
+  }
+  .item-id {
+    font-size: 11px;
+    font-weight: 650;
+    color: var(--accent);
+    background: rgba(124, 58, 237, 0.09);
+    padding: 3px 7px;
+    border-radius: 8px;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .item.active .item-id {
+    background: linear-gradient(135deg, #8B5CF6, #6366F1);
+    color: #fff;
+  }
+  .item-name {
+    font-size: 13px;
+    font-weight: 550;
+    line-height: 1.35;
+    flex: 1;
+  }
+  .item-prio {
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  /* Main preview stage */
+  .main {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .toolbar {
+    padding: 14px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .cur-meta { min-width: 0; }
+  .cur-id {
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+  .cur-title {
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--ink-sub);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 8px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.2s var(--spring), background 0.2s ease;
+  }
+  .btn:hover { background: #fff; color: var(--ink); }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary {
+    border: none;
+    background: linear-gradient(135deg, #8B5CF6, #6366F1);
+    color: #fff;
+    box-shadow: 0 8px 18px -6px rgba(124, 58, 237, 0.42);
+  }
+  .btn-primary:hover { background: linear-gradient(135deg, #7C3AED, #4F46E5); color: #fff; }
+
+  /* Phone frame stage */
+  .stage-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    min-height: 760px;
+  }
+
+  .phone-shell {
+    width: 414px;
+    max-width: 100%;
+    padding: 12px;
+    border-radius: 50px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.88), rgba(236, 230, 255, 0.65));
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow:
+      0 32px 70px -22px rgba(93, 68, 168, 0.24),
+      inset 0 2px 2px rgba(255, 255, 255, 1);
+  }
+
+  .phone-frame {
+    width: 390px;
+    max-width: 100%;
+    height: 800px;
+    border: none;
+    border-radius: 38px;
+    display: block;
+    background: #F9F8FF;
+  }
+
+  .kbd-hint {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  /* Grid overview mode */
+  .grid-view {
+    display: none;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .grid-view.active { display: grid; }
+  .stage-wrap.hidden { display: none; }
+
+  .grid-card {
+    padding: 16px;
+    border-radius: 22px;
+    background: linear-gradient(155deg, rgba(255,255,255,0.82), rgba(255,255,255,0.48));
+    border: 1px solid rgba(255,255,255,0.88);
+    box-shadow: 0 14px 30px -12px rgba(104, 78, 178, 0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.24s var(--spring), border-color 0.24s ease;
+  }
+  .grid-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(124, 58, 237, 0.35);
+  }
+  .grid-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .grid-title { font-size: 14.5px; font-weight: 650; color: var(--ink); }
+  .grid-desc { font-size: 12px; color: var(--ink-sub); line-height: 1.5; }
+
+  @media (max-width: 900px) {
+    .app {
+      grid-template-columns: 1fr;
+      padding: 12px;
+    }
+    .sidebar {
+      position: static;
+      max-height: 290px;
+    }
+    .stage-wrap {
+      padding: 8px 0;
+      min-height: auto;
+    }
+    .phone-shell {
+      padding: 6px;
+      border-radius: 34px;
+    }
+    .phone-frame {
+      width: 100%;
+      height: 720px;
+      border-radius: 28px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar glass" aria-label="UI部品一覧">
+      <div class="side-head">
+        <div class="brand"><span class="brand-dot"></span>LexSophia</div>
+        <h1 class="side-title">Liquid Glass 図鑑（20部品）</h1>
+        <div class="filters" role="group" aria-label="優先度フィルタ">
+          <button class="filter-btn active" data-prio="ALL" type="button">すべて (20)</button>
+          <button class="filter-btn" data-prio="A" type="button">A (6)</button>
+          <button class="filter-btn" data-prio="B" type="button">B (5)</button>
+          <button class="filter-btn" data-prio="C" type="button">C (4)</button>
+          <button class="filter-btn" data-prio="D" type="button">D (5)</button>
+        </div>
+      </div>
+      <div class="list" id="list"></div>
+    </aside>
+
+    <main class="main">
+      <header class="toolbar glass">
+        <div class="cur-meta">
+          <div class="cur-id" id="curId">LG-07 ・ 優先度A</div>
+          <h2 class="cur-title" id="curTitle">ホーム「今日の1画面」全体レイアウト</h2>
+        </div>
+        <div class="actions">
+          <button class="btn" id="prevBtn" type="button">← 前</button>
+          <button class="btn" id="nextBtn" type="button">次 →</button>
+          <button class="btn" id="reloadBtn" type="button">アニメ再生</button>
+          <button class="btn" id="modeBtn" type="button">一覧表示</button>
+          <a class="btn btn-primary" id="openLink" href="components/lg-07-home-today.html" target="_blank" rel="noopener">単体で開く ↗</a>
+        </div>
+      </header>
+
+      <section class="stage-wrap glass" id="stageWrap">
+        <div class="phone-shell">
+          <iframe class="phone-frame" id="previewFrame" src="components/lg-07-home-today.html" title="UI部品プレビュー"></iframe>
+        </div>
+        <p class="kbd-hint">キーボードの ← / → でも部品を切り替えられます（スマホ幅 390px）</p>
+      </section>
+
+      <section class="grid-view" id="gridView" aria-label="部品カード一覧"></section>
+    </main>
+  </div>
+
+<script>
+  const parts = [
+    { id: 'LG-07', prio: 'A', title: 'ホーム「今日の1画面」全体レイアウト', file: 'components/lg-07-home-today.html', desc: '回復スコア＋おすすめ5分＋スキマ時間＋タブバーの統合画面' },
+    { id: 'LG-08', prio: 'A', title: 'おすすめ5分学習カード', file: 'components/lg-08-recommend-5min.html', desc: '軽め/ふつう切替、所要時間、光沢シマー開始ボタン' },
+    { id: 'LG-09', prio: 'A', title: '演習画面', file: 'components/lg-09-practice-quiz.html', desc: '選択肢カード、スプリング押下反応、進捗バー連動' },
+    { id: 'LG-10', prio: 'A', title: '解答フィードバック', file: 'components/lg-10-answer-feedback.html', desc: '正解/穏やかな不正解の切替演出、アコーディオン解説展開' },
+    { id: 'LG-11', prio: 'A', title: '診断結果シェアカード（SNS正方形）', file: 'components/lg-11-share-card.html', desc: 'スコア＋前回比、ミニレーダー、背景トーン切替' },
+    { id: 'LG-12', prio: 'A', title: 'タブバー（Liquid Glass）', file: 'components/lg-12-tab-bar.html', desc: '選択中ガラスインジケータの滑らかな移動アニメーション' },
+
+    { id: 'LG-13', prio: 'B', title: 'カフェインカットオフ', file: 'components/lg-13-caffeine-cutoff.html', desc: '残り時間リアルタイムカウント、通知トグル、就寝時刻切替' },
+    { id: 'LG-14', prio: 'B', title: '試験前7日プロトコル', file: 'components/lg-14-exam-7day-protocol.html', desc: '日別チェック切替、進捗リング連動、負荷テーパー表示' },
+    { id: 'LG-15', prio: 'B', title: '試験日カウントダウン＋逆算プラン', file: 'components/lg-15-exam-countdown-plan.html', desc: 'あと何日カウントアップ、今日やることのチェック連動' },
+    { id: 'LG-16', prio: 'B', title: '睡眠入力（1タップ＋疲労度）', file: 'components/lg-16-sleep-checkin.html', desc: '1タップ睡眠時間選択、疲労度スライダー連動アドバイス' },
+    { id: 'LG-17', prio: 'B', title: '軽量モード提案', file: 'components/lg-17-light-mode-suggestion.html', desc: '疲れた日用5問セット提案、罪悪感なく断れる導線' },
+
+    { id: 'LG-18', prio: 'C', title: '週間カレンダー', file: 'components/lg-18-weekly-calendar.html', desc: '触れた日ドット発光、曜日詳細、責めない表現' },
+    { id: 'LG-19', prio: 'C', title: '目標スコア到達予測', file: 'components/lg-19-score-forecast.html', desc: 'スプライン予測曲線、学習ペース別シミュレーション' },
+    { id: 'LG-20', prio: 'C', title: '苦手ポイントカード', file: 'components/lg-20-weak-points.html', desc: 'Part別正答率バー、選択中Part連動の特訓CTA' },
+    { id: 'LG-21', prio: 'C', title: '復習キュー（間隔反復）', file: 'components/lg-21-review-queue.html', desc: '1/3/7日後バケット表示、語彙カード送り' },
+
+    { id: 'LG-22', prio: 'D', title: 'オンボーディング3枚', file: 'components/lg-22-onboarding.html', desc: 'コンセプト・目標設定・睡眠連携の3枚横スライド' },
+    { id: 'LG-23', prio: 'D', title: '通知プレビュー（3種）', file: 'components/lg-23-notification-preview.html', desc: 'カフェイン/スキマ時間/試験前の通知バナー落下演出' },
+    { id: 'LG-24', prio: 'D', title: '空状態（優しい表示）', file: 'components/lg-24-empty-state.html', desc: 'データなし時の呼吸するガラス表現、学習/睡眠切替' },
+    { id: 'LG-25', prio: 'D', title: 'ローディング（ガラス質スケルトン）', file: 'components/lg-25-loading-skeleton.html', desc: 'ガラスシマー、診断中メッセージ、完了後プレビュー切替' },
+    { id: 'LG-26', prio: 'D', title: '設定リスト', file: 'components/lg-26-settings-list.html', desc: '目標スコア・就寝時刻ステッパー（カットオフ逆算）・通知トグル' }
+  ];
+
+  let filter = 'ALL';
+  let currentId = 'LG-07';
+  let gridMode = false;
+
+  const listEl = document.getElementById('list');
+  const gridEl = document.getElementById('gridView');
+  const stageWrap = document.getElementById('stageWrap');
+  const frame = document.getElementById('previewFrame');
+  const curIdEl = document.getElementById('curId');
+  const curTitleEl = document.getElementById('curTitle');
+  const openLink = document.getElementById('openLink');
+  const modeBtn = document.getElementById('modeBtn');
+
+  function filteredParts() {
+    return filter === 'ALL' ? parts : parts.filter(p => p.prio === filter);
+  }
+
+  function selectPart(id, exitGrid = false) {
+    const item = parts.find(p => p.id === id) || parts[0];
+    currentId = item.id;
+    curIdEl.textContent = `${item.id} ・ 優先度${item.prio}`;
+    curTitleEl.textContent = item.title;
+    frame.src = item.file;
+    openLink.href = item.file;
+    if (exitGrid && gridMode) toggleGrid(false);
+    renderList();
+  }
+
+  function renderList() {
+    const items = filteredParts();
+    listEl.innerHTML = '';
+    items.forEach(p => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'item' + (p.id === currentId ? ' active' : '');
+      btn.innerHTML = `
+        <span class="item-id">${p.id}</span>
+        <span class="item-name">${p.title}</span>
+        <span class="item-prio">${p.prio}</span>
+      `;
+      btn.addEventListener('click', () => selectPart(p.id, true));
+      listEl.appendChild(btn);
+    });
+
+    gridEl.innerHTML = '';
+    items.forEach(p => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'grid-card';
+      card.innerHTML = `
+        <div class="grid-top">
+          <span class="item-id">${p.id}</span>
+          <span class="item-prio">優先度 ${p.prio}</span>
+        </div>
+        <div class="grid-title">${p.title}</div>
+        <div class="grid-desc">${p.desc}</div>
+      `;
+      card.addEventListener('click', () => selectPart(p.id, true));
+      gridEl.appendChild(card);
+    });
+  }
+
+  function stepPart(dir) {
+    const items = filteredParts();
+    const idx = items.findIndex(p => p.id === currentId);
+    const next = items[(idx + dir + items.length) % items.length];
+    if (next) selectPart(next.id, false);
+  }
+
+  function toggleGrid(force) {
+    gridMode = typeof force === 'boolean' ? force : !gridMode;
+    gridEl.classList.toggle('active', gridMode);
+    stageWrap.classList.toggle('hidden', gridMode);
+    modeBtn.textContent = gridMode ? '390px プレビュー' : '一覧表示';
+  }
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      filter = btn.dataset.prio;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+      const items = filteredParts();
+      if (!items.some(p => p.id === currentId) && items.length) {
+        selectPart(items[0].id, false);
+      } else {
+        renderList();
+      }
+    });
+  });
+
+  document.getElementById('prevBtn').addEventListener('click', () => stepPart(-1));
+  document.getElementById('nextBtn').addEventListener('click', () => stepPart(1));
+  document.getElementById('reloadBtn').addEventListener('click', () => {
+    const src = frame.src;
+    frame.src = '';
+    requestAnimationFrame(() => { frame.src = src; });
+  });
+  modeBtn.addEventListener('click', () => toggleGrid());
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') stepPart(1);
+    if (e.key === 'ArrowLeft') stepPart(-1);
+  });
+
+  renderList();
+</script>
+</body>
+</html>
