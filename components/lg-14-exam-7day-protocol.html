@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LG-14 試験前7日プロトコル | LexSophia</title>
+<style>
+  :root {
+    --ink: #1F1D2E;
+    --ink-sub: #6E6A85;
+    --ink-muted: #9893AD;
+    --accent: #7C3AED;
+    --mint: #16A374;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    min-height: 100svh;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(520px 460px at 14% 12%, rgba(215, 198, 255, 0.54) 0%, transparent 64%),
+      radial-gradient(500px 480px at 88% 86%, rgba(226, 206, 255, 0.52) 0%, transparent 64%),
+      #FAF9FF;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+  }
+
+  .stage { width: 100%; max-width: 390px; padding: 0 10px; }
+
+  .card {
+    padding: 24px 20px 20px;
+    border-radius: 28px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.5) 100%);
+    backdrop-filter: blur(28px) saturate(165%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow:
+      0 24px 50px -16px rgba(104, 78, 178, 0.16),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+      inset 0 -1.5px 2px rgba(139, 92, 246, 0.12);
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .kicker { font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 3px; }
+  .title { font-size: 18px; font-weight: 650; letter-spacing: -0.015em; }
+  .sub { font-size: 12.5px; color: var(--ink-sub); margin-top: 3px; }
+
+  .ring-box {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+  }
+  .ring-box svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: rgba(124, 58, 237, 0.12); stroke-width: 6; }
+  .ring-fg {
+    fill: none;
+    stroke: url(#pGrad);
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-dasharray: 163.36;
+    stroke-dashoffset: 163.36;
+    transition: stroke-dashoffset 0.6s var(--spring);
+  }
+  .ring-label {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .days {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .day-row {
+    width: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.56);
+    border-radius: 17px;
+    padding: 11px 13px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.2s var(--spring), background 0.25s ease, border-color 0.25s ease;
+  }
+  .day-row:active { transform: scale(0.985); }
+  .day-row.done {
+    background: rgba(255, 255, 255, 0.84);
+    border-color: rgba(124, 58, 237, 0.22);
+  }
+  .day-row.today {
+    border-color: rgba(124, 58, 237, 0.45);
+    box-shadow: 0 8px 18px -8px rgba(124, 58, 237, 0.2);
+  }
+
+  .check-circle {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.8px solid rgba(139, 92, 246, 0.35);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    color: transparent;
+    transition: all 0.3s var(--spring);
+  }
+  .day-row.done .check-circle {
+    border-color: transparent;
+    background: linear-gradient(135deg, #8B5CF6, #6366F1);
+    color: #fff;
+    box-shadow: 0 4px 10px -2px rgba(124, 58, 237, 0.4);
+  }
+
+  .day-tag {
+    font-size: 11px;
+    font-weight: 650;
+    color: var(--ink-muted);
+    min-width: 34px;
+    font-variant-numeric: tabular-nums;
+  }
+  .day-row.today .day-tag { color: var(--accent); }
+  .day-text {
+    flex: 1;
+    font-size: 13.5px;
+    font-weight: 550;
+    color: var(--ink);
+  }
+  .day-row.done .day-text { color: var(--ink-sub); }
+  .load-pill {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-sub);
+    background: rgba(139, 92, 246, 0.08);
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+
+  .foot {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="stage">
+    <section class="card" aria-label="試験前7日プロトコル">
+      <div class="head">
+        <div>
+          <p class="kicker">テーパー逆算</p>
+          <h1 class="title">試験前7日プロトコル</h1>
+          <p class="sub" id="subMsg">少しずつ負荷を落として整えます</p>
+        </div>
+        <div class="ring-box" aria-label="進捗リング">
+          <svg viewBox="0 0 64 64">
+            <defs>
+              <linearGradient id="pGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#8B5CF6"/>
+                <stop offset="100%" stop-color="#16A374"/>
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="32" cy="32" r="26"/>
+            <circle class="ring-fg" id="ringFg" cx="32" cy="32" r="26"/>
+          </svg>
+          <span class="ring-label" id="ringLabel">3/7</span>
+        </div>
+      </div>
+
+      <div class="days" id="daysList"></div>
+      <p class="foot">全部埋めなくても大丈夫。睡眠を優先してOKです。</p>
+    </section>
+  </main>
+
+<script>
+  const plan = [
+    { d: 'D-7', text: '本番と同じ時間帯で20分演習', load: 'ふつう', done: true },
+    { d: 'D-6', text: '苦手Partの復習キューを整理', load: 'ふつう', done: true },
+    { d: 'D-5', text: '就寝時刻を固定・カフェイン意識', load: '軽め', done: true },
+    { d: 'D-4', text: 'Part 5 よく出る語彙を10分', load: '軽め', done: false, today: true },
+    { d: 'D-3', text: '耳慣らしリスニング5分だけ', load: '軽め', done: false },
+    { d: 'D-2', text: '新しい問題はやらず見直しのみ', load: 'ごく軽め', done: false },
+    { d: 'D-1', text: '持ち物確認して早めに休む', load: '休息', done: false }
+  ];
+
+  const list = document.getElementById('daysList');
+  const ringFg = document.getElementById('ringFg');
+  const ringLabel = document.getElementById('ringLabel');
+  const subMsg = document.getElementById('subMsg');
+  const circ = 2 * Math.PI * 26;
+
+  function updateRing() {
+    const doneCount = plan.filter(p => p.done).length;
+    ringLabel.textContent = `${doneCount}/7`;
+    ringFg.style.strokeDashoffset = circ * (1 - doneCount / 7);
+    subMsg.textContent = doneCount === 7
+      ? '整いました。あとは当日を迎えるだけです'
+      : '少しずつ負荷を落として整えます';
+  }
+
+  function render() {
+    list.innerHTML = '';
+    plan.forEach((item, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'day-row' + (item.done ? ' done' : '') + (item.today ? ' today' : '');
+      btn.setAttribute('aria-pressed', item.done ? 'true' : 'false');
+      btn.innerHTML = `
+        <span class="check-circle" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 9.8 17 19 7.5"/></svg>
+        </span>
+        <span class="day-tag">${item.d}</span>
+        <span class="day-text">${item.text}</span>
+        <span class="load-pill">${item.load}</span>
+      `;
+      btn.addEventListener('click', () => {
+        plan[i].done = !plan[i].done;
+        render();
+      });
+      list.appendChild(btn);
+    });
+    updateRing();
+  }
+
+  render();
+</script>
+</body>
+</html>

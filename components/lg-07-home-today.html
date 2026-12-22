@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>LG-07 ホーム「今日の1画面」 | LexSophia</title>
+<style>
+  :root {
+    --bg-base: #F6F4FF;
+    --ink: #1F1D2E;
+    --ink-sub: #6F6A86;
+    --ink-muted: #9893AD;
+    --accent: #7C3AED;
+    --accent-2: #6366F1;
+    --accent-soft: rgba(124, 58, 237, 0.10);
+    --mint: #16A374;
+    --mint-bg: rgba(22, 163, 116, 0.11);
+    --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.46) 100%);
+    --glass-border: rgba(255, 255, 255, 0.82);
+    --glass-shadow:
+      0 20px 44px -14px rgba(104, 78, 178, 0.15),
+      0 4px 14px -2px rgba(104, 78, 178, 0.06),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+      inset 0 -1.5px 2px rgba(139, 92, 246, 0.12);
+    --radius: 26px;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    min-height: 100svh;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(620px 520px at 10% 8%, rgba(214, 198, 255, 0.55) 0%, transparent 62%),
+      radial-gradient(540px 540px at 92% 88%, rgba(224, 206, 255, 0.52) 0%, transparent 64%),
+      radial-gradient(420px 420px at 85% 22%, rgba(236, 233, 255, 0.7) 0%, transparent 65%),
+      #F9F8FF;
+    display: flex;
+    justify-content: center;
+    padding: 20px 12px 32px;
+    overflow-x: hidden;
+  }
+
+  .phone {
+    width: 100%;
+    max-width: 390px;
+    min-height: 812px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 12px 18px 104px;
+    border-radius: 42px;
+    background:
+      radial-gradient(280px 260px at 14% 12%, rgba(217, 202, 255, 0.42), transparent 70%),
+      radial-gradient(260px 260px at 88% 72%, rgba(228, 211, 255, 0.42), transparent 72%),
+      rgba(255, 255, 255, 0.42);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    box-shadow:
+      0 28px 68px -20px rgba(93, 68, 168, 0.18),
+      inset 0 1px 1px rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    overflow: hidden;
+  }
+
+  /* Ambient drifting orb */
+  .orb {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(167, 139, 250, 0.22) 0%, transparent 70%);
+    top: 110px;
+    right: -60px;
+    pointer-events: none;
+    animation: floatOrb 12s ease-in-out infinite alternate;
+  }
+  @keyframes floatOrb {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(-24px, 28px) scale(1.08); }
+  }
+
+  /* Status bar */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 6px 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .status-icons { display: flex; gap: 6px; align-items: center; opacity: 0.75; }
+
+  /* Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 4px 4px 2px;
+    animation: fadeUp 0.6s var(--spring) both;
+  }
+  .date-label {
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+  .greeting {
+    font-size: 22px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .gentle-pill {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-sub);
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 4px 12px rgba(104, 78, 178, 0.07);
+    white-space: nowrap;
+  }
+
+  /* Liquid Glass Card base */
+  .glass {
+    position: relative;
+    background: var(--glass-bg);
+    backdrop-filter: blur(28px) saturate(165%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    border-radius: var(--radius);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    overflow: hidden;
+    transition: transform 0.32s var(--spring), box-shadow 0.32s var(--spring);
+  }
+  .glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(125deg, rgba(255, 255, 255, 0.55) 0%, transparent 38%, transparent 78%, rgba(167, 139, 250, 0.12) 100%);
+    pointer-events: none;
+  }
+
+  /* 1. Recovery Card */
+  .recovery-card {
+    padding: 22px 22px 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    cursor: pointer;
+    animation: fadeUp 0.65s 0.06s var(--spring) both;
+  }
+  .recovery-card:active { transform: scale(0.985); }
+
+  .ring-wrap {
+    position: relative;
+    width: 108px;
+    height: 108px;
+    flex-shrink: 0;
+  }
+  .ring-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring-track {
+    fill: none;
+    stroke: rgba(139, 92, 246, 0.12);
+    stroke-width: 8.5;
+  }
+  .ring-progress {
+    fill: none;
+    stroke: url(#ringGrad);
+    stroke-width: 8.5;
+    stroke-linecap: round;
+    stroke-dasharray: 282.74;
+    stroke-dashoffset: 282.74;
+    transition: stroke-dashoffset 1.25s var(--spring);
+    filter: drop-shadow(0 2px 6px rgba(124, 58, 237, 0.28));
+  }
+  .ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .ring-num {
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .ring-unit {
+    font-size: 10px;
+    color: var(--ink-muted);
+    margin-top: 3px;
+  }
+
+  .recovery-info { flex: 1; min-width: 0; }
+  .card-kicker {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-sub);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .recovery-msg {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    margin-bottom: 10px;
+  }
+  .sleep-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--ink-sub);
+    background: rgba(139, 92, 246, 0.08);
+    padding: 5px 10px;
+    border-radius: 999px;
+  }
+
+  /* 2. Recommended 5min Study Card */
+  .study-card {
+    padding: 20px 22px 22px;
+    animation: fadeUp 0.65s 0.14s var(--spring) both;
+  }
+  .study-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .badge-light {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .study-title {
+    font-size: 18px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    margin-bottom: 5px;
+  }
+  .study-desc {
+    font-size: 13px;
+    color: var(--ink-sub);
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+  .cta-btn {
+    width: 100%;
+    border: none;
+    border-radius: 18px;
+    padding: 14px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
+    box-shadow:
+      0 10px 24px -6px rgba(111, 76, 232, 0.42),
+      inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.25s var(--spring), box-shadow 0.25s var(--spring), opacity 0.2s;
+  }
+  .cta-btn:active { transform: scale(0.97); box-shadow: 0 4px 12px -4px rgba(111, 76, 232, 0.35); }
+  .cta-btn.started {
+    background: linear-gradient(135deg, #16A374 0%, #10B981 100%);
+    box-shadow: 0 10px 24px -6px rgba(16, 185, 129, 0.38);
+  }
+
+  /* 3. Gap Time Card */
+  .gap-card {
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    animation: fadeUp 0.65s 0.22s var(--spring) both;
+  }
+  .gap-card:active { transform: scale(0.985); }
+  .gap-time {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    margin: 2px 0 4px;
+  }
+  .gap-sub {
+    font-size: 13px;
+    color: var(--ink-sub);
+  }
+  .round-go {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(145deg, #9A6BFF 0%, #6D4AFF 100%);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow:
+      0 8px 18px -4px rgba(109, 74, 255, 0.48),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.55);
+    transition: transform 0.28s var(--spring);
+    cursor: pointer;
+  }
+  .gap-card:hover .round-go { transform: translateX(2px); }
+
+  /* Subtle footer note */
+  .soft-note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+    animation: fadeUp 0.65s 0.28s var(--spring) both;
+  }
+
+  /* Floating Liquid Glass Tab Bar */
+  .tabbar-wrap {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 18px;
+    padding: 6px;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.68);
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow:
+      0 16px 34px -10px rgba(93, 68, 168, 0.18),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.96);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+  }
+  .tab-pill {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 6px;
+    width: calc((100% - 12px) / 4);
+    border-radius: 22px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 235, 255, 0.78) 100%);
+    box-shadow:
+      0 6px 14px -4px rgba(109, 74, 255, 0.22),
+      inset 0 1px 1px rgba(255, 255, 255, 1);
+    transition: transform 0.42s var(--spring);
+    pointer-events: none;
+  }
+  .tab-btn {
+    position: relative;
+    z-index: 1;
+    border: none;
+    background: transparent;
+    padding: 9px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 10.5px;
+    font-weight: 550;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: color 0.25s ease;
+  }
+  .tab-btn.active { color: var(--accent); }
+  .tab-btn svg { width: 20px; height: 20px; stroke-width: 1.9; }
+
+  /* Toast */
+  .toast {
+    position: absolute;
+    left: 50%;
+    bottom: 92px;
+    transform: translate(-50%, 14px);
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: rgba(31, 29, 46, 0.86);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s ease, transform 0.35s var(--spring);
+    backdrop-filter: blur(12px);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="phone" aria-label="ホーム 今日の1画面">
+    <div class="orb" aria-hidden="true"></div>
+
+    <div class="status-bar" aria-hidden="true">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><rect x="0" y="7" width="2.5" height="4" rx="0.8"/><rect x="4" y="5" width="2.5" height="6" rx="0.8"/><rect x="8" y="2.5" width="2.5" height="8.5" rx="0.8"/><rect x="12" y="0" width="2.5" height="11" rx="0.8"/></svg>
+        <svg width="22" height="11" viewBox="0 0 22 11" fill="none"><rect x="0.7" y="0.7" width="18.6" height="9.6" rx="2.6" stroke="currentColor" stroke-width="1.2"/><rect x="2.5" y="2.5" width="13.5" height="6" rx="1.2" fill="currentColor"/><path d="M21 3.8v3.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <header class="header">
+      <div>
+        <p class="date-label">12月22日（火）</p>
+        <h1 class="greeting">今日は穏やかに</h1>
+      </div>
+      <span class="gentle-pill">ゼロにしない日</span>
+    </header>
+
+    <!-- Recovery Score -->
+    <section class="glass recovery-card" id="recoveryCard" role="button" tabindex="0" aria-label="リカバリー 82点 タップで状態切替">
+      <div class="ring-wrap">
+        <svg class="ring-svg" viewBox="0 0 104 104">
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#8B5CF6"/>
+              <stop offset="60%" stop-color="#6366F1"/>
+              <stop offset="100%" stop-color="#C4B5FD"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-track" cx="52" cy="52" r="45"/>
+          <circle class="ring-progress" id="ringProgress" cx="52" cy="52" r="45"/>
+        </svg>
+        <div class="ring-center">
+          <span class="ring-num" id="scoreNum">0</span>
+          <span class="ring-unit">リカバリー</span>
+        </div>
+      </div>
+      <div class="recovery-info">
+        <div class="card-kicker">今日の体力目安</div>
+        <p class="recovery-msg" id="recoveryMsg">短時間の集中に向いています</p>
+        <span class="sleep-chip" id="sleepChip">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+          6時間42分
+        </span>
+      </div>
+    </section>
+
+    <!-- Recommended 5min Study -->
+    <section class="glass study-card">
+      <div class="study-top">
+        <span class="card-kicker" style="margin:0;">今日のおすすめ</span>
+        <span class="badge-light">軽め・5分</span>
+      </div>
+      <h2 class="study-title">Part 5 語彙リフレッシュ</h2>
+      <p class="study-desc">よく出る品詞・前置詞を5問だけ。途中で止めても記録されます。</p>
+      <button class="cta-btn" id="startBtn" type="button">
+        <span>5分ではじめる</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+      </button>
+    </section>
+
+    <!-- Gap Time -->
+    <section class="glass gap-card" id="gapCard" role="button" tabindex="0" aria-label="今日のスキマ時間 12:20から12:25">
+      <div>
+        <div class="card-kicker" style="margin-bottom:2px;">今日のスキマ時間</div>
+        <div class="gap-time">12:20–12:25</div>
+        <div class="gap-sub">おすすめ 5分 Part 5</div>
+      </div>
+      <button class="round-go" type="button" aria-label="スキマ時間セットを開く">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </section>
+
+    <p class="soft-note">がんばりすぎなくてOK。触れただけでも前進です。</p>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- Floating Tab Bar -->
+    <nav class="tabbar-wrap" aria-label="メインナビゲーション">
+      <div class="tab-pill" id="tabPill"></div>
+      <button class="tab-btn active" data-index="0" data-label="今日" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+        <span>今日</span>
+      </button>
+      <button class="tab-btn" data-index="1" data-label="演習" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>演習</span>
+      </button>
+      <button class="tab-btn" data-index="2" data-label="記録" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 15v-4"/><path d="M12 15V7"/><path d="M17 15v-2"/></svg>
+        <span>記録</span>
+      </button>
+      <button class="tab-btn" data-index="3" data-label="設定" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.39 1.26 1 1.51.2.09.42.13.64.13H21a2 2 0 1 1 0 4h-.09c-.66 0-1.26.39-1.51 1Z"/></svg>
+        <span>設定</span>
+      </button>
+    </nav>
+  </main>
+
+<script>
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ring = document.getElementById('ringProgress');
+  const scoreEl = document.getElementById('scoreNum');
+  const recoveryMsg = document.getElementById('recoveryMsg');
+  const sleepChip = document.getElementById('sleepChip');
+  const toast = document.getElementById('toast');
+  const circumference = 2 * Math.PI * 45;
+
+  const states = [
+    { score: 82, msg: '短時間の集中に向いています', sleep: '6時間42分' },
+    { score: 58, msg: '今日は軽めの5問だけで十分です', sleep: '5時間15分' }
+  ];
+  let stateIdx = 0;
+  let toastTimer = null;
+
+  function showToast(text) {
+    toast.textContent = text;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2100);
+  }
+
+  function animateScore(target) {
+    const offset = circumference * (1 - target / 100);
+    ring.style.strokeDashoffset = offset;
+    if (reducedMotion) {
+      scoreEl.textContent = target;
+      return;
+    }
+    const start = parseInt(scoreEl.textContent, 10) || 0;
+    const duration = 850;
+    const t0 = performance.now();
+    function tick(now) {
+      const p = Math.min(1, (now - t0) / duration);
+      const ease = 1 - Math.pow(1 - p, 3);
+      scoreEl.textContent = Math.round(start + (target - start) * ease);
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(() => animateScore(states[0].score));
+
+  document.getElementById('recoveryCard').addEventListener('click', () => {
+    stateIdx = (stateIdx + 1) % states.length;
+    const s = states[stateIdx];
+    animateScore(s.score);
+    recoveryMsg.textContent = s.msg;
+    sleepChip.lastChild.textContent = ' ' + s.sleep;
+    showToast(`リカバリー ${s.score} にプレビュー切替`);
+  });
+
+  const startBtn = document.getElementById('startBtn');
+  startBtn.addEventListener('click', () => {
+    const active = startBtn.classList.toggle('started');
+    startBtn.querySelector('span').textContent = active ? '5分セットを準備しました' : '5分ではじめる';
+    showToast(active ? 'Part 5 軽めセット（5問）を開始できます' : 'いつでも自分のペースでどうぞ');
+  });
+
+  document.getElementById('gapCard').addEventListener('click', () => {
+    showToast('12:20 の5分リマインドを予約しました');
+  });
+
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const tabPill = document.getElementById('tabPill');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.index);
+      tabBtns.forEach(b => b.classList.toggle('active', b === btn));
+      tabPill.style.transform = `translateX(${idx * 100}%)`;
+      if (idx !== 0) showToast(`「${btn.dataset.label}」タブへ移動（プレビュー）`);
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LG-21 復習キュー | LexSophia</title>
+<style>
+  :root {
+    --ink: #1F1D2E;
+    --ink-sub: #6E6A85;
+    --ink-muted: #9893AD;
+    --accent: #7C3AED;
+    --mint: #16A374;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    min-height: 100svh;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(520px 460px at 14% 12%, rgba(215, 198, 255, 0.56) 0%, transparent 64%),
+      radial-gradient(500px 480px at 88% 86%, rgba(226, 206, 255, 0.52) 0%, transparent 64%),
+      #FAF9FF;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+  }
+
+  .stage { width: 100%; max-width: 390px; padding: 0 10px; }
+
+  .card {
+    padding: 24px 22px 22px;
+    border-radius: 28px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.5) 100%);
+    backdrop-filter: blur(28px) saturate(165%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow:
+      0 24px 50px -16px rgba(104, 78, 178, 0.16),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+      inset 0 -1.5px 2px rgba(139, 92, 246, 0.12);
+  }
+
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 18px;
+  }
+  .kicker { font-size: 12.5px; font-weight: 550; color: var(--ink-sub); margin-bottom: 4px; }
+  .count-row { display: flex; align-items: baseline; gap: 5px; }
+  .count-big {
+    font-size: 46px;
+    font-weight: 650;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .count-unit { font-size: 16px; color: var(--ink-sub); font-weight: 550; }
+  .time-chip {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(124, 58, 237, 0.09);
+    padding: 5px 10px;
+    border-radius: 999px;
+  }
+
+  /* Spaced repetition interval pills */
+  .sr-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .sr-box {
+    padding: 12px 10px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    text-align: center;
+  }
+  .sr-interval { font-size: 11px; color: var(--ink-muted); margin-bottom: 4px; }
+  .sr-num { font-size: 19px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .sr-bar {
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(139, 92, 246, 0.14);
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .sr-bar span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #A78BFA, #7C3AED);
+    transition: width 0.5s var(--spring);
+  }
+
+  /* Interactive quick card */
+  .mini-word {
+    padding: 15px 16px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: opacity 0.2s ease, transform 0.3s var(--spring);
+  }
+  .mini-word.fade { opacity: 0.3; transform: translateX(6px); }
+  .word-en { font-size: 16px; font-weight: 650; }
+  .word-ja { font-size: 12.5px; color: var(--ink-sub); margin-top: 2px; }
+  .interval-badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--mint);
+    background: rgba(22, 163, 116, 0.11);
+    padding: 4px 9px;
+    border-radius: 999px;
+  }
+
+  .cta {
+    width: 100%;
+    border: none;
+    border-radius: 18px;
+    padding: 14px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
+    box-shadow: 0 12px 24px -6px rgba(109, 74, 255, 0.38);
+    cursor: pointer;
+    transition: transform 0.22s var(--spring);
+  }
+  .cta:active { transform: scale(0.975); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="stage">
+    <section class="card" aria-label="今日の復習キュー">
+      <div class="top">
+        <div>
+          <p class="kicker">今日の復習キュー</p>
+          <div class="count-row">
+            <span class="count-big" id="remainNum">7</span>
+            <span class="count-unit">問</span>
+          </div>
+        </div>
+        <span class="time-chip">目安 3分</span>
+      </div>
+
+      <div class="sr-grid" aria-label="間隔反復の内訳">
+        <div class="sr-box">
+          <div class="sr-interval">1日後</div>
+          <div class="sr-num" id="sr1">3</div>
+          <div class="sr-bar"><span id="bar1" style="width:100%"></span></div>
+        </div>
+        <div class="sr-box">
+          <div class="sr-interval">3日後</div>
+          <div class="sr-num" id="sr3">2</div>
+          <div class="sr-bar"><span id="bar3" style="width:68%"></span></div>
+        </div>
+        <div class="sr-box">
+          <div class="sr-interval">7日後</div>
+          <div class="sr-num" id="sr7">2</div>
+          <div class="sr-bar"><span id="bar7" style="width:68%"></span></div>
+        </div>
+      </div>
+
+      <div class="mini-word" id="miniWord">
+        <div>
+          <div class="word-en" id="wordEn">promptly</div>
+          <div class="word-ja" id="wordJa">速やかに・遅滞なく</div>
+        </div>
+        <span class="interval-badge" id="wordInt">次：3日後</span>
+      </div>
+
+      <button class="cta" id="checkBtn" type="button">1問チェックして次へ</button>
+    </section>
+  </main>
+
+<script>
+  const queue = [
+    { en: 'promptly', ja: '速やかに・遅滞なく', bucket: 1, next: '次：3日後' },
+    { en: 'responsible for', ja: '〜を担当している', bucket: 1, next: '次：3日後' },
+    { en: 'confirm', ja: '確認する', bucket: 1, next: '次：3日後' },
+    { en: 'warranty', ja: '保証（書）', bucket: 3, next: '次：7日後' },
+    { en: 'itinerary', ja: '旅程表', bucket: 3, next: '次：7日後' },
+    { en: 'reimburse', ja: '払い戻す・精算する', bucket: 7, next: '次：14日後' },
+    { en: 'preliminary', ja: '予備の・事前の', bucket: 7, next: '次：14日後' }
+  ];
+
+  let idx = 0;
+  let counts = { 1: 3, 3: 2, 7: 2 };
+
+  const remainNum = document.getElementById('remainNum');
+  const miniWord = document.getElementById('miniWord');
+  const wordEn = document.getElementById('wordEn');
+  const wordJa = document.getElementById('wordJa');
+  const wordInt = document.getElementById('wordInt');
+  const checkBtn = document.getElementById('checkBtn');
+
+  function updateView() {
+    const rem = counts[1] + counts[3] + counts[7];
+    remainNum.textContent = rem;
+    document.getElementById('sr1').textContent = counts[1];
+    document.getElementById('sr3').textContent = counts[3];
+    document.getElementById('sr7').textContent = counts[7];
+    document.getElementById('bar1').style.width = `${(counts[1] / 3) * 100}%`;
+    document.getElementById('bar3').style.width = `${(counts[3] / 2) * 100}%`;
+    document.getElementById('bar7').style.width = `${(counts[7] / 2) * 100}%`;
+
+    if (rem === 0) {
+      wordEn.textContent = '今日の復習は完了です';
+      wordJa.textContent = '記憶が定着しやすいタイミングでまた届きます';
+      wordInt.textContent = '完了';
+      checkBtn.textContent = 'キューをもう一度試す';
+    } else {
+      const q = queue[idx];
+      wordEn.textContent = q.en;
+      wordJa.textContent = q.ja;
+      wordInt.textContent = q.next;
+      checkBtn.textContent = '1問チェックして次へ';
+    }
+  }
+
+  checkBtn.addEventListener('click', () => {
+    const rem = counts[1] + counts[3] + counts[7];
+    miniWord.classList.add('fade');
+    setTimeout(() => {
+      if (rem === 0) {
+        idx = 0;
+        counts = { 1: 3, 3: 2, 7: 2 };
+      } else {
+        counts[queue[idx].bucket] -= 1;
+        idx += 1;
+      }
+      updateView();
+      miniWord.classList.remove('fade');
+    }, 150);
+  });
+
+  updateView();
+</script>
+</body>
+</html>

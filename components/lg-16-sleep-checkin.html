@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LG-16 睡眠入力 | LexSophia</title>
+<style>
+  :root {
+    --ink: #1F1D2E;
+    --ink-sub: #6E6A85;
+    --ink-muted: #9893AD;
+    --accent: #7C3AED;
+    --mint: #16A374;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    min-height: 100svh;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(520px 460px at 14% 12%, rgba(215, 198, 255, 0.56) 0%, transparent 64%),
+      radial-gradient(500px 480px at 88% 86%, rgba(226, 206, 255, 0.52) 0%, transparent 64%),
+      #FAF9FF;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+  }
+
+  .stage { width: 100%; max-width: 390px; padding: 0 10px; }
+
+  .card {
+    padding: 24px 22px 22px;
+    border-radius: 28px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.5) 100%);
+    backdrop-filter: blur(28px) saturate(165%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow:
+      0 24px 50px -16px rgba(104, 78, 178, 0.16),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+      inset 0 -1.5px 2px rgba(139, 92, 246, 0.12);
+  }
+
+  .head { margin-bottom: 18px; }
+  .kicker { font-size: 12px; font-weight: 600; color: var(--accent); margin-bottom: 4px; }
+  .title { font-size: 19px; font-weight: 650; letter-spacing: -0.015em; }
+
+  .section-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 550;
+    color: var(--ink-sub);
+    margin-bottom: 10px;
+  }
+  .val-accent { color: var(--accent); font-weight: 650; font-variant-numeric: tabular-nums; }
+
+  /* 1-tap sleep buttons */
+  .sleep-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .sleep-btn {
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 18px;
+    padding: 13px 6px;
+    font-size: 14px;
+    font-weight: 650;
+    color: var(--ink-sub);
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    transition: transform 0.22s var(--spring), background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .sleep-btn:active { transform: scale(0.95); }
+  .sleep-btn.active {
+    background: linear-gradient(145deg, #8B5CF6, #6366F1);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 10px 20px -6px rgba(124, 58, 237, 0.45);
+  }
+
+  /* Custom Glass Fatigue Slider */
+  .slider-wrap { margin-bottom: 20px; }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(22, 163, 116, 0.26) 0%, rgba(139, 92, 246, 0.24) 55%, rgba(245, 158, 11, 0.34) 100%);
+    outline: none;
+    margin: 8px 0 10px;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #FFFFFF 0%, #F2EEFF 100%);
+    border: 2px solid #8B5CF6;
+    box-shadow: 0 6px 14px rgba(104, 78, 178, 0.28);
+    cursor: pointer;
+    transition: transform 0.2s var(--spring);
+  }
+  input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.12); }
+  input[type="range"]::-moz-range-thumb {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid #8B5CF6;
+    box-shadow: 0 6px 14px rgba(104, 78, 178, 0.28);
+    cursor: pointer;
+  }
+  .slider-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+
+  .advice-box {
+    padding: 13px 15px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    font-size: 13px;
+    color: var(--ink-sub);
+    line-height: 1.55;
+    margin-bottom: 18px;
+    transition: background 0.3s ease;
+  }
+
+  .save-btn {
+    width: 100%;
+    border: none;
+    border-radius: 18px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
+    box-shadow: 0 12px 24px -6px rgba(109, 74, 255, 0.38);
+    cursor: pointer;
+    transition: transform 0.22s var(--spring), background 0.3s ease;
+  }
+  .save-btn:active { transform: scale(0.975); }
+  .save-btn.saved {
+    background: linear-gradient(135deg, #16A374 0%, #10B981 100%);
+    box-shadow: 0 12px 24px -6px rgba(16, 185, 129, 0.35);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="stage">
+    <section class="card" aria-label="睡眠と疲労度の1タップ入力">
+      <div class="head">
+        <p class="kicker">朝のチェックイン</p>
+        <h1 class="title">昨夜の睡眠と、いまの体感</h1>
+      </div>
+
+      <div class="section-label">
+        <span>睡眠時間（ざっくりでOK）</span>
+        <span class="val-accent" id="sleepVal">7時間前後</span>
+      </div>
+      <div class="sleep-grid" role="radiogroup" aria-label="睡眠時間">
+        <button class="sleep-btn" data-val="5時間未満" data-h="4.5" type="button">〜5h</button>
+        <button class="sleep-btn" data-val="6時間前後" data-h="6" type="button">6h</button>
+        <button class="sleep-btn active" data-val="7時間前後" data-h="7" type="button">7h</button>
+        <button class="sleep-btn" data-val="8時間以上" data-h="8" type="button">8h+</button>
+      </div>
+
+      <div class="slider-wrap">
+        <div class="section-label">
+          <span>いまの疲労感</span>
+          <span class="val-accent" id="fatigueVal">ふつう</span>
+        </div>
+        <input type="range" id="fatigueRange" min="1" max="5" step="1" value="2" aria-label="疲労度スライダー">
+        <div class="slider-scale">
+          <span>軽やか</span>
+          <span>ふつう</span>
+          <span>お疲れ</span>
+        </div>
+      </div>
+
+      <div class="advice-box" id="adviceBox">
+        ちょうどよいコンディションです。今日の5分セットを心地よく進められそうです。
+      </div>
+
+      <button class="save-btn" id="saveBtn" type="button">この内容で記録する</button>
+    </section>
+  </main>
+
+<script>
+  const fatigueLabels = ['', 'かなり軽やか', 'ふつう', 'ややお疲れ', 'お疲れ気味', 'かなりお疲れ'];
+  let hours = 7;
+
+  const sleepVal = document.getElementById('sleepVal');
+  const fatigueVal = document.getElementById('fatigueVal');
+  const range = document.getElementById('fatigueRange');
+  const adviceBox = document.getElementById('adviceBox');
+  const saveBtn = document.getElementById('saveBtn');
+
+  function updateAdvice() {
+    const f = Number(range.value);
+    fatigueVal.textContent = fatigueLabels[f];
+    saveBtn.classList.remove('saved');
+    saveBtn.textContent = 'この内容で記録する';
+
+    if (hours < 5.5 || f >= 4) {
+      adviceBox.textContent = '無理しなくて大丈夫です。今日は「軽め5問モード」か、お休みでもOKです。';
+    } else if (hours >= 7 && f <= 2) {
+      adviceBox.textContent = 'ちょうどよいコンディションです。今日の5分セットを心地よく進められそうです。';
+    } else {
+      adviceBox.textContent = 'スキマ時間に5分だけ触れると、リズムが保ちやすい日です。';
+    }
+  }
+
+  document.querySelectorAll('.sleep-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.sleep-btn').forEach(b => b.classList.toggle('active', b === btn));
+      hours = Number(btn.dataset.h);
+      sleepVal.textContent = btn.dataset.val;
+      updateAdvice();
+    });
+  });
+
+  range.addEventListener('input', updateAdvice);
+
+  saveBtn.addEventListener('click', () => {
+    saveBtn.classList.add('saved');
+    saveBtn.textContent = '記録しました・今日のおすすめを更新';
+  });
+
+  updateAdvice();
+</script>
+</body>
+</html>

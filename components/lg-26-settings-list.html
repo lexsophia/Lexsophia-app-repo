@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LG-26 設定リスト | LexSophia</title>
+<style>
+  :root {
+    --ink: #1F1D2E;
+    --ink-sub: #6E6A85;
+    --ink-muted: #9893AD;
+    --accent: #7C3AED;
+    --mint: #16A374;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    min-height: 100svh;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(520px 460px at 14% 12%, rgba(215, 198, 255, 0.56) 0%, transparent 64%),
+      radial-gradient(500px 480px at 88% 86%, rgba(226, 206, 255, 0.54) 0%, transparent 64%),
+      #FAF9FF;
+    display: grid;
+    place-items: center;
+    padding: 24px 12px;
+  }
+
+  .stage {
+    width: 100%;
+    max-width: 390px;
+    padding: 0 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .page-head {
+    padding: 0 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .page-title { font-size: 22px; font-weight: 650; letter-spacing: -0.02em; }
+  .saved-badge {
+    font-size: 11.5px;
+    color: var(--mint);
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .saved-badge.show { opacity: 1; }
+
+  .group-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    padding: 4px 10px 0;
+  }
+
+  .glass-group {
+    border-radius: 26px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.5) 100%);
+    backdrop-filter: blur(28px) saturate(165%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow:
+      0 20px 44px -16px rgba(104, 78, 178, 0.14),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.98);
+    overflow: hidden;
+  }
+
+  .row {
+    padding: 15px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .row + .row {
+    border-top: 1px solid rgba(139, 92, 246, 0.08);
+  }
+  .row-title { font-size: 14.5px; font-weight: 600; }
+  .row-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+
+  /* Stepper pill */
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+  }
+  .step-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(124, 58, 237, 0.1);
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 650;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: transform 0.18s var(--spring);
+  }
+  .step-btn:active { transform: scale(0.9); }
+  .step-val {
+    min-width: 48px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Toggle */
+  .toggle {
+    position: relative;
+    width: 50px;
+    height: 30px;
+    border-radius: 999px;
+    border: none;
+    background: rgba(139, 92, 246, 0.15);
+    padding: 3px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.3s ease;
+  }
+  .toggle.on {
+    background: linear-gradient(135deg, #8B5CF6, #6366F1);
+    box-shadow: 0 4px 12px -2px rgba(124, 58, 237, 0.38);
+  }
+  .toggle span {
+    display: block;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+    transition: transform 0.36s var(--spring);
+  }
+  .toggle.on span { transform: translateX(20px); }
+
+  .foot {
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    padding-top: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="stage" aria-label="設定リスト">
+    <div class="page-head">
+      <h1 class="page-title">設定</h1>
+      <span class="saved-badge" id="savedBadge" role="status" aria-live="polite">保存しました</span>
+    </div>
+
+    <div class="group-label">目標と生活リズム</div>
+    <section class="glass-group">
+      <div class="row">
+        <div>
+          <div class="row-title">目標スコア</div>
+          <div class="row-sub">TOEIC L&amp;R の目安</div>
+        </div>
+        <div class="stepper" aria-label="目標スコア調整">
+          <button class="step-btn" id="scoreMinus" type="button" aria-label="目標スコアを下げる">−</button>
+          <span class="step-val" id="scoreVal">730</span>
+          <button class="step-btn" id="scorePlus" type="button" aria-label="目標スコアを上げる">+</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <div class="row-title">就寝時刻</div>
+          <div class="row-sub" id="cutoffSub">カフェイン目安 15:30</div>
+        </div>
+        <div class="stepper" aria-label="就寝時刻調整">
+          <button class="step-btn" id="bedMinus" type="button" aria-label="就寝時刻を30分早める">−</button>
+          <span class="step-val" id="bedVal">23:30</span>
+          <button class="step-btn" id="bedPlus" type="button" aria-label="就寝時刻を30分遅らせる">+</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="group-label">やさしい通知</div>
+    <section class="glass-group">
+      <div class="row">
+        <div>
+          <div class="row-title">カフェインカットオフ</div>
+          <div class="row-sub">就寝8時間前に控えめにお知らせ</div>
+        </div>
+        <button class="toggle on" type="button" role="switch" aria-checked="true" aria-label="カフェインカットオフ通知"><span></span></button>
+      </div>
+
+      <div class="row">
+        <div>
+          <div class="row-title">スキマ時間リマインド</div>
+          <div class="row-sub">1日1回、空いている5分をご提案</div>
+        </div>
+        <button class="toggle on" type="button" role="switch" aria-checked="true" aria-label="スキマ時間リマインド"><span></span></button>
+      </div>
+
+      <div class="row">
+        <div>
+          <div class="row-title">おやすみ前の振り返り</div>
+          <div class="row-sub">触れた日だけを静かに記録</div>
+        </div>
+        <button class="toggle" type="button" role="switch" aria-checked="false" aria-label="おやすみ前の振り返り通知"><span></span></button>
+      </div>
+    </section>
+
+    <p class="foot">通知はいつでもオフにできます。プレッシャーになる催促は送りません。</p>
+  </main>
+
+<script>
+  const scores = [500, 600, 650, 700, 730, 800, 860, 900];
+  let sIdx = 4;
+  let bedMins = 23 * 60 + 30; // 23:30
+  let saveTimer = null;
+
+  const scoreVal = document.getElementById('scoreVal');
+  const bedVal = document.getElementById('bedVal');
+  const cutoffSub = document.getElementById('cutoffSub');
+  const savedBadge = document.getElementById('savedBadge');
+
+  function flashSaved() {
+    savedBadge.classList.add('show');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => savedBadge.classList.remove('show'), 1400);
+  }
+
+  function fmt(mins) {
+    const m = ((mins % 1440) + 1440) % 1440;
+    const hh = String(Math.floor(m / 60)).padStart(2, '0');
+    const mm = String(m % 60).padStart(2, '0');
+    return `${hh}:${mm}`;
+  }
+
+  function updateBed() {
+    bedVal.textContent = fmt(bedMins);
+    cutoffSub.textContent = `カフェイン目安 ${fmt(bedMins - 8 * 60)}`;
+    flashSaved();
+  }
+
+  document.getElementById('scoreMinus').addEventListener('click', () => {
+    sIdx = Math.max(0, sIdx - 1);
+    scoreVal.textContent = scores[sIdx];
+    flashSaved();
+  });
+  document.getElementById('scorePlus').addEventListener('click', () => {
+    sIdx = Math.min(scores.length - 1, sIdx + 1);
+    scoreVal.textContent = scores[sIdx];
+    flashSaved();
+  });
+
+  document.getElementById('bedMinus').addEventListener('click', () => {
+    bedMins -= 30;
+    updateBed();
+  });
+  document.getElementById('bedPlus').addEventListener('click', () => {
+    bedMins += 30;
+    updateBed();
+  });
+
+  document.querySelectorAll('.toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const on = btn.classList.toggle('on');
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
+      flashSaved();
+    });
+  });
+</script>
+</body>
+</html>

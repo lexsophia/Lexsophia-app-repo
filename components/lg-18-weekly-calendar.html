@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LG-18 週間カレンダー | LexSophia</title>
+<style>
+  :root {
+    --ink: #1F1D2E;
+    --ink-sub: #6E6A85;
+    --ink-muted: #9893AD;
+    --accent: #7C3AED;
+    --mint: #16A374;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    min-height: 100svh;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(520px 460px at 14% 12%, rgba(215, 198, 255, 0.56) 0%, transparent 64%),
+      radial-gradient(500px 480px at 88% 86%, rgba(226, 206, 255, 0.52) 0%, transparent 64%),
+      #FAF9FF;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+  }
+
+  .stage { width: 100%; max-width: 390px; padding: 0 10px; }
+
+  .card {
+    padding: 24px 20px 22px;
+    border-radius: 28px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.5) 100%);
+    backdrop-filter: blur(28px) saturate(165%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow:
+      0 24px 50px -16px rgba(104, 78, 178, 0.16),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+      inset 0 -1.5px 2px rgba(139, 92, 246, 0.12);
+  }
+
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 18px;
+  }
+  .kicker { font-size: 12.5px; color: var(--ink-sub); font-weight: 550; }
+  .summary { font-size: 20px; font-weight: 650; letter-spacing: -0.02em; margin-top: 3px; }
+  .summary span { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .week-range { font-size: 11.5px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+  .day-cell {
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.45);
+    border-radius: 18px;
+    padding: 11px 4px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    transition: transform 0.22s var(--spring), background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .day-cell:active { transform: scale(0.94); }
+  .day-cell.selected {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(124, 58, 237, 0.28);
+    box-shadow: 0 8px 18px -6px rgba(124, 58, 237, 0.2);
+  }
+  .dow { font-size: 11px; font-weight: 600; color: var(--ink-muted); }
+  .day-cell.today .dow { color: var(--accent); }
+  .num { font-size: 14px; font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgba(139, 92, 246, 0.12);
+    transition: transform 0.35s var(--spring), background 0.3s ease, box-shadow 0.3s ease;
+  }
+  .day-cell.touched .dot {
+    background: linear-gradient(135deg, #8B5CF6, #6366F1);
+    box-shadow: 0 0 10px rgba(124, 58, 237, 0.45);
+    transform: scale(1.1);
+  }
+
+  .detail-box {
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.66);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .detail-main { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .detail-sub { font-size: 12px; color: var(--ink-sub); margin-top: 2px; }
+  .touch-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 8px 13px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(124, 58, 237, 0.1);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.2s var(--spring), background 0.2s ease;
+  }
+  .touch-btn:active { transform: scale(0.95); }
+
+  .gentle-foot {
+    margin-top: 12px;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="stage">
+    <section class="card" aria-label="週間カレンダー">
+      <div class="head">
+        <div>
+          <p class="kicker">今週のふれあい</p>
+          <h1 class="summary">今週、<span id="touchCount">4</span>日ふれました</h1>
+        </div>
+        <span class="week-range">12/21 – 12/27</span>
+      </div>
+
+      <div class="days-grid" id="daysGrid" role="tablist" aria-label="曜日ごとの記録"></div>
+
+      <div class="detail-box" aria-live="polite">
+        <div>
+          <div class="detail-main" id="detailMain">12/22（火）・今日</div>
+          <div class="detail-sub" id="detailSub">Part 5 語彙リフレッシュ（5分）</div>
+        </div>
+        <button class="touch-btn" id="toggleTodayBtn" type="button">記録を切替</button>
+      </div>
+
+      <p class="gentle-foot">空いた日があっても途切れません。また触れた日が続きです。</p>
+    </section>
+  </main>
+
+<script>
+  const week = [
+    { dow: '月', date: '21', touched: true, note: 'Part 5 軽めセット（5分）' },
+    { dow: '火', date: '22', touched: true, today: true, note: 'Part 5 語彙リフレッシュ（5分）' },
+    { dow: '水', date: '23', touched: false, note: 'お休み日（休養もリズムのうち）' },
+    { dow: '木', date: '24', touched: true, note: '復習キュー 6問（3分）' },
+    { dow: '金', date: '25', touched: true, note: 'スキマ時間 Part 2（4分）' },
+    { dow: '土', date: '26', touched: false, note: '予定なし・気が向いたら5分だけ' },
+    { dow: '日', date: '27', touched: false, note: '予定なし・ゆっくり過ごす日' }
+  ];
+
+  let selectedIdx = 1;
+  const grid = document.getElementById('daysGrid');
+  const countEl = document.getElementById('touchCount');
+  const detailMain = document.getElementById('detailMain');
+  const detailSub = document.getElementById('detailSub');
+  const toggleBtn = document.getElementById('toggleTodayBtn');
+
+  function render() {
+    grid.innerHTML = '';
+    week.forEach((d, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'day-cell' +
+        (d.touched ? ' touched' : '') +
+        (d.today ? ' today' : '') +
+        (i === selectedIdx ? ' selected' : '');
+      btn.innerHTML = `
+        <span class="dow">${d.dow}</span>
+        <span class="num">${d.date}</span>
+        <span class="dot" aria-hidden="true"></span>
+      `;
+      btn.addEventListener('click', () => {
+        selectedIdx = i;
+        render();
+      });
+      grid.appendChild(btn);
+    });
+
+    const cur = week[selectedIdx];
+    countEl.textContent = week.filter(d => d.touched).length;
+    detailMain.textContent = `12/${cur.date}（${cur.dow}）${cur.today ? '・今日' : ''}`;
+    detailSub.textContent = cur.touched ? cur.note : 'お休み（休養もリズムのうち）';
+    toggleBtn.textContent = cur.touched ? 'お休みに戻す' : 'ふれた日にする';
+  }
+
+  toggleBtn.addEventListener('click', () => {
+    const cur = week[selectedIdx];
+    cur.touched = !cur.touched;
+    if (cur.touched && cur.note.includes('予定なし')) {
+      cur.note = '軽め5問セット（3分）';
+    }
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>

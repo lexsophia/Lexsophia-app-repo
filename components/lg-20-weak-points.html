@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LG-20 苦手ポイントカード | LexSophia</title>
+<style>
+  :root {
+    --ink: #1F1D2E;
+    --ink-sub: #6E6A85;
+    --ink-muted: #9893AD;
+    --accent: #7C3AED;
+    --warm: #D97706;
+    --mint: #16A374;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    min-height: 100svh;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(520px 460px at 14% 12%, rgba(215, 198, 255, 0.56) 0%, transparent 64%),
+      radial-gradient(500px 480px at 88% 86%, rgba(226, 206, 255, 0.52) 0%, transparent 64%),
+      #FAF9FF;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+  }
+
+  .stage { width: 100%; max-width: 390px; padding: 0 10px; }
+
+  .card {
+    padding: 24px 20px 22px;
+    border-radius: 28px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.5) 100%);
+    backdrop-filter: blur(28px) saturate(165%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow:
+      0 24px 50px -16px rgba(104, 78, 178, 0.16),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+      inset 0 -1.5px 2px rgba(139, 92, 246, 0.12);
+  }
+
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .kicker { font-size: 12px; font-weight: 600; color: var(--accent); margin-bottom: 3px; }
+  .title { font-size: 18px; font-weight: 650; letter-spacing: -0.015em; }
+  .hint { font-size: 11.5px; color: var(--ink-muted); }
+
+  .parts {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .part-row {
+    width: 100%;
+    border: 1px solid rgba(255,255,255,0.84);
+    background: rgba(255,255,255,0.56);
+    border-radius: 18px;
+    padding: 13px 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.22s var(--spring), background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .part-row:active { transform: scale(0.985); }
+  .part-row.active {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(124, 58, 237, 0.36);
+    box-shadow: 0 10px 22px -10px rgba(124, 58, 237, 0.24);
+  }
+
+  .part-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .part-name {
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .focus-tag {
+    font-size: 10.5px;
+    font-weight: 650;
+    color: var(--warm);
+    background: rgba(245, 158, 11, 0.13);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .pct {
+    font-size: 14px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .bar-bg {
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(139, 92, 246, 0.1);
+    overflow: hidden;
+  }
+  .bar-fg {
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #A78BFA, #7C3AED);
+    transition: width 0.85s var(--spring);
+  }
+  .part-row.focus .bar-fg {
+    background: linear-gradient(90deg, #FDBA74, #F59E0B);
+  }
+
+  .cta {
+    width: 100%;
+    border: none;
+    border-radius: 18px;
+    padding: 14px 16px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
+    box-shadow: 0 12px 24px -6px rgba(109, 74, 255, 0.38);
+    cursor: pointer;
+    transition: transform 0.22s var(--spring), background 0.3s ease;
+  }
+  .cta:active { transform: scale(0.975); }
+  .cta.started {
+    background: linear-gradient(135deg, #16A374 0%, #10B981 100%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="stage">
+    <section class="card" aria-label="苦手ポイントとPart別正答率">
+      <div class="head">
+        <div>
+          <p class="kicker">伸びしろポイント</p>
+          <h1 class="title">Part別 正答率</h1>
+        </div>
+        <span class="hint">直近14日</span>
+      </div>
+
+      <div class="parts" id="parts"></div>
+
+      <button class="cta" id="ctaBtn" type="button">Part 5 を5分だけ特訓する</button>
+    </section>
+  </main>
+
+<script>
+  const data = [
+    { part: 'Part 2', label: '応答問題', pct: 82, focus: false },
+    { part: 'Part 5', label: '短文穴埋め', pct: 58, focus: true },
+    { part: 'Part 6', label: '長文穴埋め', pct: 68, focus: false },
+    { part: 'Part 7', label: '読解問題', pct: 74, focus: false }
+  ];
+
+  let selectedIdx = 1;
+  const partsEl = document.getElementById('parts');
+  const ctaBtn = document.getElementById('ctaBtn');
+
+  function render(animateBars) {
+    partsEl.innerHTML = '';
+    data.forEach((d, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'part-row' + (d.focus ? ' focus' : '') + (i === selectedIdx ? ' active' : '');
+      btn.innerHTML = `
+        <div class="part-top">
+          <span class="part-name">
+            ${d.part} ${d.label}
+            ${d.focus ? '<span class="focus-tag">伸びしろ</span>' : ''}
+          </span>
+          <span class="pct">${d.pct}%</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fg" data-pct="${d.pct}"></div></div>
+      `;
+      btn.addEventListener('click', () => {
+        selectedIdx = i;
+        ctaBtn.classList.remove('started');
+        ctaBtn.textContent = `${d.part} を5分だけ特訓する`;
+        render(false);
+      });
+      partsEl.appendChild(btn);
+    });
+
+    requestAnimationFrame(() => {
+      partsEl.querySelectorAll('.bar-fg').forEach(el => {
+        el.style.width = el.dataset.pct + '%';
+      });
+    });
+  }
+
+  ctaBtn.addEventListener('click', () => {
+    const active = ctaBtn.classList.toggle('started');
+    const cur = data[selectedIdx];
+    ctaBtn.textContent = active ? `${cur.part} 特訓セットを開始しました` : `${cur.part} を5分だけ特訓する`;
+  });
+
+  render(true);
+</script>
+</body>
+</html>

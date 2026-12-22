@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LG-17 軽量モード提案 | LexSophia</title>
+<style>
+  :root {
+    --ink: #1F1D2E;
+    --ink-sub: #6E6A85;
+    --ink-muted: #9893AD;
+    --accent: #7C3AED;
+    --mint: #16A374;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    min-height: 100svh;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(520px 460px at 14% 12%, rgba(215, 198, 255, 0.56) 0%, transparent 64%),
+      radial-gradient(500px 480px at 88% 86%, rgba(226, 206, 255, 0.54) 0%, transparent 64%),
+      #FAF9FF;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+  }
+
+  .stage { width: 100%; max-width: 390px; padding: 0 10px; }
+
+  .card {
+    position: relative;
+    padding: 28px 24px 24px;
+    border-radius: 28px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.5) 100%);
+    backdrop-filter: blur(28px) saturate(165%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow:
+      0 24px 52px -16px rgba(104, 78, 178, 0.16),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+      inset 0 -1.5px 2px rgba(139, 92, 246, 0.12);
+    text-align: center;
+    overflow: hidden;
+    transition: opacity 0.25s ease, transform 0.35s var(--spring);
+  }
+  .card.switching { opacity: 0.4; transform: scale(0.985); }
+
+  .moon-orb {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, rgba(167, 139, 250, 0.22), rgba(255, 255, 255, 0.9));
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 10px 24px -8px rgba(124, 58, 237, 0.26);
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    animation: gentleBob 4.5s ease-in-out infinite alternate;
+  }
+  @keyframes gentleBob {
+    from { transform: translateY(0); }
+    to { transform: translateY(-4px); }
+  }
+
+  .pill {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(124, 58, 237, 0.09);
+    padding: 4px 11px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+
+  .title {
+    font-size: 20px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+    margin-bottom: 10px;
+  }
+  .desc {
+    font-size: 13.5px;
+    color: var(--ink-sub);
+    line-height: 1.65;
+    margin-bottom: 24px;
+  }
+
+  .btn-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .btn-primary {
+    width: 100%;
+    border: none;
+    border-radius: 19px;
+    padding: 15px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
+    box-shadow: 0 12px 24px -6px rgba(109, 74, 255, 0.4);
+    cursor: pointer;
+    transition: transform 0.22s var(--spring);
+  }
+  .btn-primary:active { transform: scale(0.975); }
+
+  /* Respectful, zero-guilt decline button */
+  .btn-rest {
+    width: 100%;
+    border: 1px solid rgba(139, 92, 246, 0.16);
+    border-radius: 19px;
+    padding: 14px 18px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink-sub);
+    background: rgba(255, 255, 255, 0.68);
+    cursor: pointer;
+    transition: transform 0.22s var(--spring), background 0.25s ease;
+  }
+  .btn-rest:hover { background: rgba(255, 255, 255, 0.9); }
+  .btn-rest:active { transform: scale(0.975); }
+
+  .undo-link {
+    margin-top: 6px;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 12.5px;
+    cursor: pointer;
+    padding: 6px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="stage">
+    <section class="card" id="card" aria-live="polite">
+      <div class="moon-orb" id="orbIcon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+      </div>
+      <span class="pill" id="pill">軽量モード提案</span>
+      <h1 class="title" id="title">今日は、5問だけで十分です</h1>
+      <p class="desc" id="desc">昨夜の睡眠が少し短めでした。重たい長文は明日に回して、2分の語彙チェックだけにしますか？</p>
+
+      <div class="btn-stack" id="actions">
+        <button class="btn-primary" id="acceptBtn" type="button">5問だけやる（約2分）</button>
+        <button class="btn-rest" id="restBtn" type="button">今日はゆっくり休む</button>
+      </div>
+    </section>
+  </main>
+
+<script>
+  const card = document.getElementById('card');
+  const pill = document.getElementById('pill');
+  const title = document.getElementById('title');
+  const desc = document.getElementById('desc');
+  const actions = document.getElementById('actions');
+
+  function swap(renderFn) {
+    card.classList.add('switching');
+    setTimeout(() => {
+      renderFn();
+      card.classList.remove('switching');
+    }, 180);
+  }
+
+  function showProposal() {
+    pill.textContent = '軽量モード提案';
+    title.textContent = '今日は、5問だけで十分です';
+    desc.textContent = '昨夜の睡眠が少し短めでした。重たい長文は明日に回して、2分の語彙チェックだけにしますか？';
+    actions.innerHTML = `
+      <button class="btn-primary" id="acceptBtn" type="button">5問だけやる（約2分）</button>
+      <button class="btn-rest" id="restBtn" type="button">今日はゆっくり休む</button>
+    `;
+    document.getElementById('acceptBtn').addEventListener('click', () => swap(showStarted));
+    document.getElementById('restBtn').addEventListener('click', () => swap(showRest));
+  }
+
+  function showStarted() {
+    pill.textContent = '2分・軽量セット';
+    title.textContent = '5問セットを用意しました';
+    desc.textContent = '1問だけでも記録に残ります。気が向いたところまででOKです。';
+    actions.innerHTML = `<button class="btn-rest" id="backBtn" type="button">提案に戻る</button>`;
+    document.getElementById('backBtn').addEventListener('click', () => swap(showProposal));
+  }
+
+  function showRest() {
+    pill.textContent = 'お休みモード';
+    title.textContent = 'おつかれさまでした';
+    desc.textContent = '休むことも、次の正解のための大切な準備です。今夜はゆっくりお休みください。';
+    actions.innerHTML = `<button class="undo-link" id="backBtn" type="button">やっぱり5問だけやる</button>`;
+    document.getElementById('backBtn').addEventListener('click', () => swap(showProposal));
+  }
+
+  showProposal();
+</script>
+</body>
+</html>

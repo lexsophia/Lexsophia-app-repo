@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LG-08 おすすめ5分学習カード | LexSophia</title>
+<style>
+  :root {
+    --ink: #1F1D2E;
+    --ink-sub: #6E6A85;
+    --ink-muted: #9893AD;
+    --accent: #7C3AED;
+    --accent-2: #6366F1;
+    --mint: #16A374;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    min-height: 100svh;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(520px 460px at 15% 15%, rgba(215, 198, 255, 0.56) 0%, transparent 64%),
+      radial-gradient(500px 480px at 88% 85%, rgba(226, 206, 255, 0.54) 0%, transparent 64%),
+      #FAF9FF;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+  }
+
+  .stage {
+    width: 100%;
+    max-width: 390px;
+    padding: 0 12px;
+  }
+
+  .card {
+    position: relative;
+    padding: 26px 24px 24px;
+    border-radius: 28px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.48) 100%);
+    backdrop-filter: blur(28px) saturate(165%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      0 24px 52px -16px rgba(104, 78, 178, 0.17),
+      0 6px 16px -4px rgba(104, 78, 178, 0.07),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+      inset 0 -1.5px 2px rgba(139, 92, 246, 0.13);
+    overflow: hidden;
+    animation: cardIn 0.65s var(--spring) both;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(125deg, rgba(255,255,255,0.6) 0%, transparent 40%, rgba(167,139,250,0.12) 100%);
+    pointer-events: none;
+  }
+
+  .top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    position: relative;
+    z-index: 1;
+  }
+  .kicker {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-sub);
+  }
+
+  .mode-switch {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(139, 92, 246, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+  }
+  .mode-thumb {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 3px 10px rgba(104, 78, 178, 0.14);
+    transition: transform 0.36s var(--spring);
+  }
+  .mode-btn {
+    position: relative;
+    z-index: 1;
+    border: none;
+    background: transparent;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-sub);
+    padding: 5px 11px;
+    cursor: pointer;
+    transition: color 0.25s;
+  }
+  .mode-btn.active { color: var(--accent); }
+
+  .meta-line {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .duration {
+    font-size: 40px;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .duration small {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--ink-sub);
+    margin-left: 2px;
+  }
+  .light-tag {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--mint);
+    background: rgba(22, 163, 116, 0.11);
+    padding: 4px 10px;
+    border-radius: 999px;
+    transition: all 0.3s var(--spring);
+  }
+
+  .title {
+    font-size: 18px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    margin-bottom: 6px;
+    position: relative;
+    z-index: 1;
+  }
+  .desc {
+    font-size: 13.5px;
+    color: var(--ink-sub);
+    line-height: 1.55;
+    margin-bottom: 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .start-btn {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    border: none;
+    border-radius: 19px;
+    padding: 15px 20px;
+    font-size: 15.5px;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
+    box-shadow:
+      0 12px 26px -6px rgba(109, 74, 255, 0.44),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.46);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.24s var(--spring), background 0.3s ease, box-shadow 0.24s ease;
+  }
+  .start-btn::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 70%;
+    height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,0.28), transparent);
+    animation: sheen 4.2s ease-in-out infinite;
+  }
+  .start-btn:active { transform: scale(0.97); }
+  .start-btn.ready {
+    background: linear-gradient(135deg, #16A374 0%, #10B981 100%);
+    box-shadow: 0 12px 26px -6px rgba(16, 185, 129, 0.4);
+  }
+
+  .foot-hint {
+    margin-top: 12px;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    position: relative;
+    z-index: 1;
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes sheen {
+    0%, 70% { left: -120%; }
+    100% { left: 160%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="stage">
+    <section class="card" aria-label="おすすめ5分学習カード">
+      <div class="top-row">
+        <span class="kicker">今日のおすすめ</span>
+        <div class="mode-switch" role="tablist" aria-label="負荷の選択">
+          <div class="mode-thumb" id="modeThumb"></div>
+          <button class="mode-btn active" role="tab" aria-selected="true" data-mode="light" type="button">軽め</button>
+          <button class="mode-btn" role="tab" aria-selected="false" data-mode="normal" type="button">ふつう</button>
+        </div>
+      </div>
+
+      <div class="meta-line">
+        <div class="duration"><span id="minNum">5</span><small>分</small></div>
+        <span class="light-tag" id="tagText">軽め・5問</span>
+      </div>
+
+      <h1 class="title" id="titleText">Part 5 語彙リフレッシュ</h1>
+      <p class="desc" id="descText">疲れた日でもゼロにしない最小セット。1問だけでもそのまま保存されます。</p>
+
+      <button class="start-btn" id="startBtn" type="button">
+        <span id="btnLabel">はじめる</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+      </button>
+
+      <p class="foot-hint" id="footHint">途中でやめてもペナルティはありません</p>
+    </section>
+  </main>
+
+<script>
+  const modes = {
+    light: {
+      min: '5',
+      tag: '軽め・5問',
+      title: 'Part 5 語彙リフレッシュ',
+      desc: '疲れた日でもゼロにしない最小セット。1問だけでもそのまま保存されます。'
+    },
+    normal: {
+      min: '10',
+      tag: '標準・10問',
+      title: 'Part 5 文法＋語彙ミックス',
+      desc: '前回の苦手ポイントを中心に10問。心地よいテンポで進められます。'
+    }
+  };
+
+  const thumb = document.getElementById('modeThumb');
+  const btns = document.querySelectorAll('.mode-btn');
+  const minNum = document.getElementById('minNum');
+  const tagText = document.getElementById('tagText');
+  const titleText = document.getElementById('titleText');
+  const descText = document.getElementById('descText');
+  const startBtn = document.getElementById('startBtn');
+  const btnLabel = document.getElementById('btnLabel');
+  const footHint = document.getElementById('footHint');
+
+  btns.forEach((btn, idx) => {
+    btn.addEventListener('click', () => {
+      btns.forEach((b, i) => {
+        b.classList.toggle('active', i === idx);
+        b.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+      });
+      thumb.style.transform = `translateX(${idx * 100}%)`;
+      const m = modes[btn.dataset.mode];
+      minNum.textContent = m.min;
+      tagText.textContent = m.tag;
+      titleText.textContent = m.title;
+      descText.textContent = m.desc;
+      startBtn.classList.remove('ready');
+      btnLabel.textContent = 'はじめる';
+    });
+  });
+
+  startBtn.addEventListener('click', () => {
+    const isReady = startBtn.classList.toggle('ready');
+    btnLabel.textContent = isReady ? 'セッション開始しました' : 'はじめる';
+    footHint.textContent = isReady ? '第1問を読み込み中… 自分のペースでどうぞ' : '途中でやめてもペナルティはありません';
+  });
+</script>
+</body>
+</html>

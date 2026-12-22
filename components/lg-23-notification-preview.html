@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LG-23 通知プレビュー | LexSophia</title>
+<style>
+  :root {
+    --ink: #1F1D2E;
+    --ink-sub: #6E6A85;
+    --ink-muted: #9893AD;
+    --accent: #7C3AED;
+    --warm: #EA580C;
+    --mint: #16A374;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    min-height: 100svh;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(540px 480px at 16% 14%, rgba(215, 198, 255, 0.6) 0%, transparent 64%),
+      radial-gradient(500px 480px at 86% 86%, rgba(226, 206, 255, 0.56) 0%, transparent 64%),
+      #FAF9FF;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+  }
+
+  .stage {
+    width: 100%;
+    max-width: 390px;
+    padding: 0 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .clock-mock {
+    text-align: center;
+    padding: 10px 0 4px;
+  }
+  .clock-date { font-size: 13px; color: var(--ink-sub); margin-bottom: 2px; }
+  .clock-time {
+    font-size: 56px;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    color: rgba(31, 29, 46, 0.85);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Liquid Glass Notification Banner */
+  .banner {
+    padding: 16px 17px;
+    border-radius: 26px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.54) 100%);
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow:
+      0 22px 46px -14px rgba(104, 78, 178, 0.22),
+      inset 0 1.5px 1px rgba(255, 255, 255, 1);
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+    animation: dropIn 0.55s var(--spring) both;
+  }
+  @keyframes dropIn {
+    from { opacity: 0; transform: translateY(-18px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .app-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    color: #fff;
+    background: linear-gradient(145deg, #FB923C, #EA580C);
+    box-shadow: 0 6px 14px -4px rgba(234, 88, 12, 0.45);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+  }
+  .app-icon.gap {
+    background: linear-gradient(145deg, #8B5CF6, #6366F1);
+    box-shadow: 0 6px 14px -4px rgba(124, 58, 237, 0.45);
+  }
+  .app-icon.exam {
+    background: linear-gradient(145deg, #16A374, #059669);
+    box-shadow: 0 6px 14px -4px rgba(22, 163, 116, 0.42);
+  }
+
+  .banner-body { flex: 1; min-width: 0; }
+  .banner-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 3px;
+  }
+  .banner-title { font-size: 14px; font-weight: 650; }
+  .banner-now { font-size: 11px; color: var(--ink-muted); }
+  .banner-text { font-size: 13px; color: var(--ink-sub); line-height: 1.5; }
+
+  /* Type switcher */
+  .switcher {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 4px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.62);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow: 0 10px 24px -10px rgba(104, 78, 178, 0.14);
+  }
+  .sw-thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / 3);
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 4px 10px rgba(104, 78, 178, 0.14);
+    transition: transform 0.38s var(--spring);
+  }
+  .sw-btn {
+    position: relative;
+    z-index: 1;
+    border: none;
+    background: transparent;
+    padding: 9px 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-sub);
+    cursor: pointer;
+  }
+  .sw-btn.active { color: var(--accent); }
+
+  .replay-btn {
+    align-self: center;
+    border: 1px solid rgba(255,255,255,0.9);
+    background: rgba(255,255,255,0.65);
+    color: var(--ink-sub);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 0.2s var(--spring);
+  }
+  .replay-btn:active { transform: scale(0.96); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="stage">
+    <div class="clock-mock" aria-hidden="true">
+      <div class="clock-date">12月22日 火曜日</div>
+      <div class="clock-time" id="clockTime">15:15</div>
+    </div>
+
+    <article class="banner" id="banner" aria-live="polite">
+      <div class="app-icon" id="appIcon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg>
+      </div>
+      <div class="banner-body">
+        <div class="banner-top">
+          <h1 class="banner-title" id="bTitle">カフェインカットオフまで15分</h1>
+          <span class="banner-now">今</span>
+        </div>
+        <p class="banner-text" id="bText">今夜23:30に心地よく眠るための目安です。最後の1杯のあとに、水かハーブティーへ。</p>
+      </div>
+    </article>
+
+    <div class="switcher" role="tablist" aria-label="通知の種類">
+      <div class="sw-thumb" id="swThumb"></div>
+      <button class="sw-btn active" role="tab" aria-selected="true" data-idx="0" type="button">カフェイン</button>
+      <button class="sw-btn" role="tab" aria-selected="false" data-idx="1" type="button">スキマ時間</button>
+      <button class="sw-btn" role="tab" aria-selected="false" data-idx="2" type="button">試験前</button>
+    </div>
+
+    <button class="replay-btn" id="replayBtn" type="button">通知アニメーションを再生</button>
+  </main>
+
+<script>
+  const presets = [
+    {
+      time: '15:15',
+      cls: '',
+      icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg>',
+      title: 'カフェインカットオフまで15分',
+      text: '今夜23:30に心地よく眠るための目安です。最後の1杯のあとに、水かハーブティーへ。'
+    },
+    {
+      time: '12:20',
+      cls: 'gap',
+      icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+      title: '12:20〜 5分のスキマ時間です',
+      text: 'Part 5 語彙リフレッシュ（5問）を用意しています。気が向いたら1問だけでもどうぞ。'
+    },
+    {
+      time: '21:30',
+      cls: 'exam',
+      icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>',
+      title: '試験まであと3日・軽めモード',
+      text: '新しい問題より睡眠が効く時期です。今日は見直し5分だけで切り上げてOKです。'
+    }
+  ];
+
+  let cur = 0;
+  const banner = document.getElementById('banner');
+  const clockTime = document.getElementById('clockTime');
+  const appIcon = document.getElementById('appIcon');
+  const bTitle = document.getElementById('bTitle');
+  const bText = document.getElementById('bText');
+  const swThumb = document.getElementById('swThumb');
+
+  function showPreset(idx) {
+    cur = idx;
+    const p = presets[idx];
+    clockTime.textContent = p.time;
+    appIcon.className = 'app-icon ' + p.cls;
+    appIcon.innerHTML = p.icon;
+    bTitle.textContent = p.title;
+    bText.textContent = p.text;
+    banner.style.animation = 'none';
+    void banner.offsetWidth;
+    banner.style.animation = '';
+  }
+
+  document.querySelectorAll('.sw-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.idx);
+      document.querySelectorAll('.sw-btn').forEach((b, i) => {
+        b.classList.toggle('active', i === idx);
+        b.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+      });
+      swThumb.style.transform = `translateX(${idx * 100}%)`;
+      showPreset(idx);
+    });
+  });
+
+  document.getElementById('replayBtn').addEventListener('click', () => showPreset(cur));
+</script>
+</body>
+</html>

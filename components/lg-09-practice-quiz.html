@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LG-09 演習画面 | LexSophia</title>
+<style>
+  :root {
+    --ink: #1F1D2E;
+    --ink-sub: #6E6A85;
+    --ink-muted: #9893AD;
+    --accent: #7C3AED;
+    --accent-2: #6366F1;
+    --mint: #16A374;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    min-height: 100svh;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(560px 500px at 14% 10%, rgba(215, 198, 255, 0.52) 0%, transparent 64%),
+      radial-gradient(500px 500px at 88% 88%, rgba(226, 206, 255, 0.5) 0%, transparent 64%),
+      #FAF9FF;
+    display: flex;
+    justify-content: center;
+    padding: 20px 12px 28px;
+  }
+
+  .phone {
+    width: 100%;
+    max-width: 390px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 18px 18px 24px;
+    border-radius: 40px;
+    background: rgba(255, 255, 255, 0.42);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 28px 64px -20px rgba(93, 68, 168, 0.16), inset 0 1px 1px rgba(255,255,255,0.92);
+  }
+
+  /* Progress header */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .close-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.85);
+    background: rgba(255,255,255,0.65);
+    color: var(--ink-sub);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.2s var(--spring);
+  }
+  .close-btn:active { transform: scale(0.92); }
+
+  .progress-track {
+    flex: 1;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(139, 92, 246, 0.12);
+    overflow: hidden;
+    box-shadow: inset 0 1px 2px rgba(104, 78, 178, 0.1);
+  }
+  .progress-fill {
+    height: 100%;
+    width: 20%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #8B5CF6 0%, #6366F1 100%);
+    transition: width 0.55s var(--spring);
+    box-shadow: 0 0 12px rgba(124, 58, 237, 0.35);
+  }
+  .step-count {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-sub);
+    font-variant-numeric: tabular-nums;
+    min-width: 32px;
+    text-align: right;
+  }
+
+  /* Question Glass Card */
+  .q-card {
+    position: relative;
+    padding: 24px 22px 26px;
+    border-radius: 26px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.5) 100%);
+    backdrop-filter: blur(28px) saturate(165%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.86);
+    box-shadow:
+      0 20px 44px -14px rgba(104, 78, 178, 0.14),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+      inset 0 -1.5px 2px rgba(139, 92, 246, 0.1);
+    transition: opacity 0.25s ease, transform 0.35s var(--spring);
+  }
+  .q-card.switching { opacity: 0; transform: translateY(8px); }
+  .part-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(124, 58, 237, 0.09);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  .q-text {
+    font-size: 17.5px;
+    font-weight: 550;
+    line-height: 1.65;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .blank {
+    display: inline-block;
+    min-width: 78px;
+    padding: 0 8px;
+    margin: 0 3px;
+    text-align: center;
+    border-bottom: 2px solid var(--accent);
+    color: var(--accent);
+    font-weight: 650;
+    transition: all 0.25s var(--spring);
+  }
+
+  /* Choice Cards */
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .choice {
+    position: relative;
+    width: 100%;
+    text-align: left;
+    padding: 15px 18px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.46) 100%);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    box-shadow:
+      0 10px 24px -10px rgba(104, 78, 178, 0.12),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.95);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    color: var(--ink);
+    font-size: 15.5px;
+    font-weight: 550;
+    transition: transform 0.22s var(--spring), border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+  }
+  .choice:active { transform: scale(0.975); }
+  .choice-key {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(139, 92, 246, 0.09);
+    color: var(--ink-sub);
+    font-size: 13px;
+    font-weight: 650;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: all 0.25s var(--spring);
+  }
+  .choice.selected {
+    border-color: rgba(124, 58, 237, 0.55);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.94) 0%, rgba(238, 231, 255, 0.72) 100%);
+    box-shadow:
+      0 12px 26px -8px rgba(124, 58, 237, 0.24),
+      inset 0 1px 1px rgba(255, 255, 255, 1);
+    transform: translateY(-1px);
+  }
+  .choice.selected .choice-key {
+    background: linear-gradient(135deg, #8B5CF6, #6366F1);
+    color: #fff;
+  }
+
+  /* Bottom Action */
+  .next-btn {
+    margin-top: 6px;
+    width: 100%;
+    border: none;
+    border-radius: 19px;
+    padding: 15px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
+    box-shadow: 0 12px 24px -6px rgba(109, 74, 255, 0.38);
+    cursor: pointer;
+    transition: transform 0.22s var(--spring), opacity 0.25s ease;
+  }
+  .next-btn:disabled {
+    opacity: 0.38;
+    cursor: default;
+    box-shadow: none;
+  }
+  .next-btn:not(:disabled):active { transform: scale(0.975); }
+
+  .hint-foot {
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="phone" aria-label="演習画面">
+    <div class="top-bar">
+      <button class="close-btn" id="resetBtn" type="button" aria-label="最初に戻る" title="最初に戻る">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <span class="step-count" id="stepCount">1/5</span>
+    </div>
+
+    <section class="q-card" id="qCard">
+      <span class="part-tag" id="partTag">Part 5・語彙</span>
+      <p class="q-text" id="qText"></p>
+    </section>
+
+    <section class="choices" id="choices" role="radiogroup" aria-label="選択肢"></section>
+
+    <button class="next-btn" id="nextBtn" type="button" disabled>解答を確認する</button>
+    <p class="hint-foot" id="hintFoot">直感で選んでもOKです</p>
+  </main>
+
+<script>
+  const questions = [
+    {
+      part: 'Part 5・品詞',
+      before: 'The updated schedule will be distributed ',
+      after: ' to all team members before Monday.',
+      options: ['promptly', 'prompt', 'promptness', 'prompting']
+    },
+    {
+      part: 'Part 5・前置詞',
+      before: 'Ms. Sato has been responsible ',
+      after: ' coordinating the annual client summit.',
+      options: ['for', 'with', 'about', 'into']
+    },
+    {
+      part: 'Part 5・語彙',
+      before: 'Please review the attached memo to ',
+      after: ' that your travel dates are accurate.',
+      options: ['confirm', 'contain', 'consist', 'combine']
+    },
+    {
+      part: 'Part 5・接続詞',
+      before: 'The seminar room was moved ',
+      after: ' the number of attendees exceeded expectations.',
+      options: ['because', 'despite', 'during', 'instead']
+    },
+    {
+      part: 'Part 5・語彙',
+      before: 'All new laptops come with a two-year ',
+      after: ' covering hardware repairs.',
+      options: ['warranty', 'permission', 'receipt', 'inventory']
+    }
+  ];
+
+  let idx = 0;
+  let selected = null;
+  const keys = ['A', 'B', 'C', 'D'];
+
+  const qCard = document.getElementById('qCard');
+  const partTag = document.getElementById('partTag');
+  const qText = document.getElementById('qText');
+  const choicesEl = document.getElementById('choices');
+  const progressFill = document.getElementById('progressFill');
+  const stepCount = document.getElementById('stepCount');
+  const nextBtn = document.getElementById('nextBtn');
+  const hintFoot = document.getElementById('hintFoot');
+
+  function render() {
+    const q = questions[idx];
+    selected = null;
+    nextBtn.disabled = true;
+    nextBtn.textContent = idx === questions.length - 1 ? '5問を完了する' : '次の問題へ';
+    progressFill.style.width = `${((idx + 1) / questions.length) * 100}%`;
+    stepCount.textContent = `${idx + 1}/${questions.length}`;
+    partTag.textContent = q.part;
+    qText.innerHTML = `${q.before}<span class="blank" id="blankSlot">____</span>${q.after}`;
+
+    choicesEl.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice';
+      btn.setAttribute('role', 'radio');
+      btn.setAttribute('aria-checked', 'false');
+      btn.innerHTML = `<span class="choice-key">${keys[i]}</span><span>${opt}</span>`;
+      btn.addEventListener('click', () => {
+        selected = opt;
+        choicesEl.querySelectorAll('.choice').forEach(c => {
+          const isMe = c === btn;
+          c.classList.toggle('selected', isMe);
+          c.setAttribute('aria-checked', isMe ? 'true' : 'false');
+        });
+        document.getElementById('blankSlot').textContent = opt;
+        nextBtn.disabled = false;
+        hintFoot.textContent = '選択中 — いつでも選び直せます';
+      });
+      choicesEl.appendChild(btn);
+    });
+  }
+
+  nextBtn.addEventListener('click', () => {
+    qCard.classList.add('switching');
+    setTimeout(() => {
+      idx = (idx + 1) % questions.length;
+      render();
+      qCard.classList.remove('switching');
+      hintFoot.textContent = idx === 0 ? '1セット完了しました。もう一度練習できます' : 'いいテンポです';
+    }, 180);
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    idx = 0;
+    render();
+    hintFoot.textContent = '1問目に戻りました';
+  });
+
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LG-25 ローディング（ガラス質スケルトン） | LexSophia</title>
+<style>
+  :root {
+    --ink: #1F1D2E;
+    --ink-sub: #6E6A85;
+    --ink-muted: #9893AD;
+    --accent: #7C3AED;
+    --mint: #16A374;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    min-height: 100svh;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(520px 460px at 14% 12%, rgba(215, 198, 255, 0.56) 0%, transparent 64%),
+      radial-gradient(500px 480px at 88% 86%, rgba(226, 206, 255, 0.54) 0%, transparent 64%),
+      #FAF9FF;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+  }
+
+  .stage {
+    width: 100%;
+    max-width: 390px;
+    padding: 0 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .card {
+    position: relative;
+    padding: 24px 22px 22px;
+    border-radius: 28px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.48) 100%);
+    backdrop-filter: blur(28px) saturate(165%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow:
+      0 24px 50px -16px rgba(104, 78, 178, 0.16),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.98);
+    overflow: hidden;
+  }
+
+  /* Glass Shimmer block */
+  .skel {
+    position: relative;
+    overflow: hidden;
+    background: rgba(139, 92, 246, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    border-radius: 14px;
+  }
+  .skel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      105deg,
+      transparent 15%,
+      rgba(255, 255, 255, 0.78) 48%,
+      rgba(216, 180, 254, 0.25) 56%,
+      transparent 85%
+    );
+    animation: glassShimmer 1.85s ease-in-out infinite;
+  }
+  @keyframes glassShimmer {
+    100% { transform: translateX(100%); }
+  }
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2.2px solid rgba(124, 58, 237, 0.2);
+    border-top-color: var(--accent);
+    animation: spin 0.95s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .status-text { font-size: 13px; font-weight: 600; color: var(--ink-sub); }
+
+  .skel-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .skel-kpi { width: 118px; height: 48px; border-radius: 16px; }
+  .skel-circle { width: 78px; height: 78px; border-radius: 50%; }
+  .skel-chart { width: 100%; height: 92px; border-radius: 20px; margin-bottom: 14px; }
+  .skel-line { height: 14px; border-radius: 999px; margin-bottom: 9px; }
+  .skel-line.w70 { width: 72%; }
+  .skel-line.w45 { width: 46%; margin-bottom: 0; }
+
+  /* Loaded state */
+  .loaded-view {
+    display: none;
+    animation: fadeIn 0.45s var(--spring) both;
+  }
+  .card.is-loaded .loading-view { display: none; }
+  .card.is-loaded .loaded-view { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .loaded-kicker { font-size: 12px; color: var(--ink-sub); margin-bottom: 4px; }
+  .loaded-score-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+  .loaded-score { font-size: 46px; font-weight: 650; letter-spacing: -0.04em; line-height: 1; }
+  .loaded-delta {
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--mint);
+    background: rgba(22, 163, 116, 0.12);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .loaded-msg { font-size: 13.5px; color: var(--ink-sub); line-height: 1.6; }
+
+  .toggle-btn {
+    align-self: center;
+    border: 1px solid rgba(255,255,255,0.9);
+    background: rgba(255,255,255,0.68);
+    color: var(--ink-sub);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    backdrop-filter: blur(16px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="stage">
+    <section class="card" id="card" aria-busy="true" aria-live="polite">
+      <div class="loading-view">
+        <div class="status-row">
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="status-text" id="statusText">診断結果をやさしく整理しています…</span>
+        </div>
+
+        <div class="skel-top">
+          <div>
+            <div class="skel skel-line" style="width:84px; margin-bottom:10px;"></div>
+            <div class="skel skel-kpi"></div>
+          </div>
+          <div class="skel skel-circle"></div>
+        </div>
+
+        <div class="skel skel-chart"></div>
+        <div class="skel skel-line w70"></div>
+        <div class="skel skel-line w45"></div>
+      </div>
+
+      <div class="loaded-view">
+        <p class="loaded-kicker">TOEIC予測スコア・診断完了</p>
+        <div class="loaded-score-row">
+          <span class="loaded-score">460</span>
+          <span class="loaded-delta">+60 前回比</span>
+        </div>
+        <p class="loaded-msg">Part 2 の反応速度が上がっています。次は Part 5 の語彙を5分だけ整えるとさらに伸びやすくなります。</p>
+      </div>
+    </section>
+
+    <button class="toggle-btn" id="toggleBtn" type="button">診断完了の状態をプレビュー</button>
+  </main>
+
+<script>
+  const messages = [
+    '診断結果をやさしく整理しています…',
+    'Part別の傾向を計算しています…',
+    'おすすめ5分セットを準備しています…'
+  ];
+  let mIdx = 0;
+  const statusText = document.getElementById('statusText');
+  setInterval(() => {
+    mIdx = (mIdx + 1) % messages.length;
+    statusText.textContent = messages[mIdx];
+  }, 2400);
+
+  const card = document.getElementById('card');
+  const toggleBtn = document.getElementById('toggleBtn');
+  toggleBtn.addEventListener('click', () => {
+    const loaded = card.classList.toggle('is-loaded');
+    card.setAttribute('aria-busy', loaded ? 'false' : 'true');
+    toggleBtn.textContent = loaded ? 'ローディング状態に戻す' : '診断完了の状態をプレビュー';
+  });
+</script>
+</body>
+</html>
